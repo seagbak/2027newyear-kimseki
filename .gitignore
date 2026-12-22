@@ -1,0 +1,11 @@
+# macOS metadata
+.DS_Store
+._*
+**/._*
+
+# Raw / archive / internal planning docs (keep deployment super light & clean!)
+assets/raw/
+assets/archive_scarf/
+_별도아이디어_할머니코어_안부카드/
+*.md
+.vercel

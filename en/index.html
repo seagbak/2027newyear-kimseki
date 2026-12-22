@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#030714" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌅</text></svg>" />
+  <title>The first sunrise of 2027 is rising 🌅</title>
+  <meta name="description" content="Tap the horizon to raise the first sunrise of 2027 — Year of the Red Sheep ✨" />
+
+  <!-- Open Graph (English spoiler-free sunrise preview for iMessage / WhatsApp / X / Reels) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="2027 First Sunrise" />
+  <meta property="og:title" content="The first sunrise of 2027 is rising 🌅" />
+  <meta property="og:description" content="Tap the horizon to raise the sun ✨" />
+  <meta property="og:url" content="https://2027newyear-kimseki.vercel.app/en" />
+  <meta property="og:image" content="https://2027newyear-kimseki.vercel.app/assets/images/og-2027.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The first sunrise of 2027 is rising 🌅" />
+  <meta name="twitter:description" content="Tap the horizon to raise the sun ✨" />
+  <meta name="twitter:image" content="https://2027newyear-kimseki.vercel.app/assets/images/og-2027.jpg" />
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Playfair+Display:wght@700;900&display=swap" />
+  <link rel="stylesheet" href="/style.css?v=202702" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script>
+    window.SEKI_DEFAULT_LANG = 'en';
+    window.SEKI_ASSET_BASE = '';
+  </script>
+  <script src="/config.js?v=202702"></script>
+</head>
+<body>
+  <div id="load" aria-hidden="true">
+    <div class="load-sun"></div>
+    <div class="load-txt">Preparing the first sunrise of 2027...</div>
+  </div>
+
+  <div id="webglFallback" class="fallback-overlay" hidden>
+    <p>3D WebGL is not supported on this browser 😢</p>
+    <p class="fallback-sub">Please open this link in Chrome or Safari!</p>
+  </div>
+
+  <canvas id="gl"></canvas>
+  <canvas id="fx"></canvas>
+
+  <div id="topLeft">
+    <button id="btnLang" class="icon-btn" type="button" aria-label="Switch language">🌐 KR</button>
+    <button id="btnReset" class="icon-btn hidden" type="button" aria-label="Restart from beginning">🔄 Reset</button>
+  </div>
+
+  <div id="topBar">
+    <button id="btnClean" class="icon-btn hidden" type="button" title="Clean mode for Reels/TikTok">🎬 Clean</button>
+    <button id="btnMute" class="icon-btn" type="button" aria-label="Toggle sound">🔊 Sound</button>
+  </div>
+
+  <header id="intro" class="t">
+    <b id="introName" class="sender-name">Kim Seki</b>
+    <p id="introSub" class="sub">sent you the first sunrise of 2027 🌅</p>
+  </header>
+
+  <section id="msg" class="t" aria-live="polite">
+    <div id="msgBadge" class="badge-2027">✨ 2027 YEAR OF THE RED SHEEP ✨</div>
+    <h1 id="msgMain">From. Kim Seki</h1>
+  </section>
+
+  <div id="ring" aria-hidden="true"></div>
+  <div id="hint" aria-live="polite">Tap the horizon to raise the sun ☀️</div>
+
+  <div id="progressDots" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div id="catBubble" aria-live="polite">So heavy... my tiny arms...</div>
+
+  <aside id="share" aria-label="Send with your name or message">
+    <div class="sheet-inner">
+      <button id="sheetToggle" class="sheet-handle" type="button" aria-label="Toggle share sheet">
+        <span class="sheet-bar"></span>
+        <span id="sheetToggleText">▼ Hide &amp; admire sunrise</span>
+      </button>
+
+      <div class="mode-create">
+        <p id="sheetTitle" class="sheet-title">🌅 Send with your name or message</p>
+        <div class="arrows" aria-hidden="true">👇👇👇👇</div>
+        <form id="createForm" class="create-form" autocomplete="off">
+          <input
+            id="nameInput"
+            type="text"
+            maxlength="28"
+            enterkeyhint="go"
+            placeholder="👉 Your name or message (e.g. Alex / Get rich)"
+            aria-label="Your name or short message"
+          />
+          <button id="btnConfirm" class="btn-primary" type="submit">👉 Go</button>
+        </form>
+      </div>
+
+      <div class="mode-ready">
+        <p id="readySub" class="ready-sub"></p>
+        <div class="share-grid">
+          <button id="btnKakao" class="s-btn kakao en-share" type="button">📤 Share Now</button>
+          <button id="btnCopy" class="s-btn copy" type="button">🔗 Copy Link</button>
+          <button id="btnBand" class="s-btn band x-share" type="button">𝕏 Post on X</button>
+          <button id="btnReplay" class="s-btn replay" type="button">🔄 Replay</button>
+        </div>
+        <button id="btnEditName" class="edit-name-link" type="button">Edit name / message</button>
+      </div>
+
+      <a id="igLink" class="ig-pill" href="https://www.instagram.com/kim_seki_/" target="_blank" rel="noopener noreferrer">
+        🐱 Follow <strong id="igHandle">@kim_seki_</strong> who lifted the sun →
+      </a>
+
+      <div id="adbox">
+        <div class="ad-label">ADVERTISEMENT</div>
+        <div id="adSlotContainer"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="copyModal" role="dialog" aria-modal="true" aria-label="Copy link">
+    <div class="copy-card">
+      <p id="copyModalTitle">Copy the link below 🔗</p>
+      <input id="copyModalInput" type="text" readonly />
+      <button id="btnCopyModalClose" class="btn-primary" type="button" style="width:100%;">Close</button>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js?v=202706"></script>
+</body>
+</html>

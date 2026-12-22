@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#030714" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌅</text></svg>" />
+  <title>2027년 붉은 양의 해 첫 해가 뜨고 있습니다 🌅</title>
+  <meta name="description" content="어두운 새벽 바다 위, 수평선을 눌러 2027년 붉은 양의 해 첫 일출을 띄워보세요 ✨" />
+
+  <!-- 네이버 서치어드바이저 소유 확인 -->
+  <meta name="naver-site-verification" content="ab2d84a605fa12766d2f2e856d269ea2af1d4dfb" />
+
+  <!-- Open Graph (스포일러 없는 진지한 일출 썸네일) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="2027 붉은 양의 해 첫 일출" />
+  <meta property="og:title" content="2027년 붉은 양의 해 첫 해가 뜨고 있습니다 🌅" />
+  <meta property="og:description" content="수평선을 눌러 2027년 첫 일출을 띄워보세요 ✨" />
+  <meta property="og:url" content="https://2027newyear-kimseki.vercel.app/" />
+  <meta property="og:image" content="https://2027newyear-kimseki.vercel.app/assets/images/og-2027.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2027년 붉은 양의 해 첫 해가 뜨고 있습니다 🌅" />
+  <meta name="twitter:description" content="수평선을 눌러 2027년 첫 일출을 띄워보세요 ✨" />
+  <meta name="twitter:image" content="https://2027newyear-kimseki.vercel.app/assets/images/og-2027.jpg" />
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Playfair+Display:wght@700;900&display=swap" />
+  <link rel="stylesheet" href="/style.css?v=202702" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="/config.js?v=202702"></script>
+</head>
+<body>
+  <div id="load" aria-hidden="true">
+    <div class="load-sun"></div>
+    <div class="load-txt">2027년 첫 일출을 준비 중이에요...</div>
+  </div>
+
+  <div id="webglFallback" class="fallback-overlay" hidden>
+    <p>브라우저에서 3D 그래픽이 지원되지 않아<br />일출 화면을 표시할 수 없어요 😢</p>
+    <p class="fallback-sub">크롬 또는 사파리에서 열어주세요!</p>
+  </div>
+
+  <canvas id="gl"></canvas>
+  <canvas id="fx"></canvas>
+
+  <!-- 상단 좌측 언어 전환 & 처음으로 -->
+  <div id="topLeft">
+    <button id="btnLang" class="icon-btn" type="button" aria-label="언어 전환">🌐 EN</button>
+    <button id="btnReset" class="icon-btn hidden" type="button" aria-label="처음으로 돌아가기">🔄 처음</button>
+  </div>
+
+  <!-- 상단 우측 컨트롤 -->
+  <div id="topBar">
+    <button id="btnClean" class="icon-btn hidden" type="button" title="릴스/틱톡 녹화용 깔끔한 화면">🎬 깔끔히</button>
+    <button id="btnMute" class="icon-btn" type="button" aria-label="소리 켜기/끄기">🔊 소리</button>
+  </div>
+
+  <!-- Stage 0~2 상단 인트로 텍스트 -->
+  <header id="intro" class="t">
+    <b id="introName" class="sender-name">킴세키</b>
+    <p id="introSub" class="sub">님이 2027년 첫 일출을 보냈어요 🌅</p>
+  </header>
+
+  <!-- Stage 3 심플 헤더 -->
+  <section id="msg" class="t" aria-live="polite">
+    <div id="msgBadge" class="badge-2027">✨ 2027 붉은 양의 해 ✨</div>
+    <h1 id="msgMain">From. 킴세키</h1>
+  </section>
+
+  <!-- 인터랙션 펄스 링 & 안내 힌트 -->
+  <div id="ring" aria-hidden="true"></div>
+  <div id="hint" aria-live="polite">수평선을 눌러 해를 띄워보세요 ☀️</div>
+
+  <!-- 3단계 진행 점 -->
+  <div id="progressDots" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- 킴세키 이스터에그 말풍선 (발끝 아래 배치) -->
+  <div id="catBubble" aria-live="polite">무거워... 팔 빠져...</div>
+
+  <!-- 하단 바이럴 공유 시트 -->
+  <aside id="share" aria-label="내 이름이나 멘트로 보내기">
+    <div class="sheet-inner">
+      <button id="sheetToggle" class="sheet-handle" type="button" aria-label="공유창 접기/펼치기">
+        <span class="sheet-bar"></span>
+        <span id="sheetToggleText">▼ 접고 일출 구경하기</span>
+      </button>
+
+      <div class="mode-create">
+        <p id="sheetTitle" class="sheet-title">🌅 내 이름이나 한 줄 멘트로 보내기</p>
+        <div class="arrows" aria-hidden="true">👇👇👇👇</div>
+        <form id="createForm" class="create-form" autocomplete="off">
+          <input
+            id="nameInput"
+            type="text"
+            maxlength="28"
+            enterkeyhint="go"
+            placeholder="👉 이름 또는 멘트 (예: 김온숙 / 돈벼락 맞아라)"
+            aria-label="보내는 사람 이름 또는 한 줄 멘트"
+          />
+          <button id="btnConfirm" class="btn-primary" type="submit">👉 확인</button>
+        </form>
+      </div>
+
+      <div class="mode-ready">
+        <p id="readySub" class="ready-sub"></p>
+        <div class="share-grid">
+          <button id="btnKakao" class="s-btn kakao" type="button">💬 카카오톡</button>
+          <button id="btnCopy" class="s-btn copy" type="button">🔗 링크 복사</button>
+          <button id="btnBand" class="s-btn band" type="button">💚 네이버 밴드</button>
+          <button id="btnReplay" class="s-btn replay" type="button">🔄 다시 보기</button>
+        </div>
+        <button id="btnEditName" class="edit-name-link" type="button">이름/멘트 다시 바꾸기</button>
+      </div>
+
+      <a id="igLink" class="ig-pill" href="https://www.instagram.com/kim_seki_/" target="_blank" rel="noopener noreferrer">
+        🐱 해 띄우느라 팔 빠진 <strong id="igHandle">@kim_seki_</strong> 보러가기 →
+      </a>
+
+      <div id="adbox">
+        <div class="ad-label">ADVERTISEMENT</div>
+        <div id="adSlotContainer"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="copyModal" role="dialog" aria-modal="true" aria-label="링크 복사">
+    <div class="copy-card">
+      <p id="copyModalTitle">아래 링크를 길게 눌러 복사하세요 🔗</p>
+      <input id="copyModalInput" type="text" readonly />
+      <button id="btnCopyModalClose" class="btn-primary" type="button" style="width:100%;">닫기</button>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js?v=202706"></script>
+</body>
+</html>
