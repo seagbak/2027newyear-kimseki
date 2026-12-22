@@ -3,6 +3,10 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    {
+      "source": "/assets/images/:file*",
+      "destination": "https://cdn.jsdelivr.net/gh/seagbak/2027newyear-kimseki@main/assets/images/:file*"
+    },
     { "source": "/en", "destination": "/en/index.html" },
     { "source": "/en/", "destination": "/en/index.html" },
     { "source": "/en/:path*", "destination": "/en/index.html" }
