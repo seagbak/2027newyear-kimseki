@@ -167,15 +167,15 @@ body.go #load {
   display: none;
 }
 
-/* 상단 인트로 & 클라이맥스 텍스트 */
+/* 상단 인트로 & 클라이맥스 텍스트 (상단 버튼 행 아래로 안전하게 배치!) */
 .t {
   position: fixed;
   left: 0;
   right: 0;
-  top: max(56px, calc(env(safe-area-inset-top) + 46px));
+  top: calc(max(14px, env(safe-area-inset-top)) + 48px);
   z-index: 20;
   text-align: center;
-  padding: 0 20px;
+  padding: 0 18px;
   pointer-events: none;
   opacity: 0;
   transform: translateY(14px);
@@ -213,7 +213,7 @@ body.go #load {
 }
 
 #msg {
-  top: max(56px, calc(env(safe-area-inset-top) + 50px));
+  top: calc(max(14px, env(safe-area-inset-top)) + 48px);
 }
 
 #msg .badge-2027 {
@@ -452,22 +452,38 @@ body.go #load {
 }
 
 .sheet-title {
-  margin: 0 0 2px;
-  font-size: 16px;
+  margin: 0 0 7px;
+  font-size: 15px;
   font-weight: 800;
   color: #fff6dc;
 }
 
-.arrows {
-  font-size: 16px;
-  line-height: 1.2;
+.mode-tabs {
+  display: inline-flex;
+  gap: 5px;
+  padding: 3px;
   margin-bottom: 8px;
-  animation: bounceArrows 0.9s ease-in-out infinite;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 224, 150, 0.22);
 }
 
-@keyframes bounceArrows {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(4px); }
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: rgba(255, 240, 208, 0.72);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.mode-tab.active {
+  background: linear-gradient(135deg, #ffd466, #ff9924);
+  color: #2b1200;
+  box-shadow: 0 2px 10px rgba(255, 162, 38, 0.45);
 }
 
 .create-form {
@@ -746,8 +762,36 @@ body.clean-view #topBar #btnClean {
 }
 
 @media (max-width: 520px) {
+  #topLeft {
+    top: max(10px, env(safe-area-inset-top));
+    left: 10px;
+    gap: 6px;
+  }
+  #topBar {
+    top: max(10px, env(safe-area-inset-top));
+    right: 10px;
+    gap: 6px;
+  }
+  .icon-btn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .t,
+  #msg {
+    top: calc(max(10px, env(safe-area-inset-top)) + 40px);
+  }
+  #msg .badge-2027 {
+    font-size: 10.5px;
+    padding: 3px 10px;
+    margin-bottom: 4px;
+  }
+  #msg h1 {
+    font-size: clamp(20px, 5.8vw, 28px);
+  }
   #toast {
-    top: max(116px, calc(env(safe-area-inset-top) + 108px));
+    top: calc(max(10px, env(safe-area-inset-top)) + 106px);
   }
 }
 
@@ -758,13 +802,35 @@ body.clean-view #topBar #btnClean {
 }
 
 @media (max-height: 670px) {
+  .t,
   #msg {
-    top: max(22px, env(safe-area-inset-top));
+    top: calc(max(10px, env(safe-area-inset-top)) + 40px);
   }
   #msg h1 {
-    font-size: 26px;
+    font-size: clamp(19px, 5.4vw, 25px);
   }
   .sheet-inner {
-    padding: 8px 14px max(10px, env(safe-area-inset-bottom));
+    padding: 6px 13px max(9px, env(safe-area-inset-bottom));
+  }
+  .sheet-handle {
+    padding: 1px 0 5px;
+    gap: 4px;
+  }
+  .sheet-title {
+    margin-bottom: 5px;
+    font-size: 14px;
+  }
+  .mode-tabs {
+    margin-bottom: 6px;
+  }
+  .create-form input,
+  .btn-primary {
+    height: 42px;
+    font-size: 14px;
+  }
+  .ig-pill {
+    margin-top: 7px;
+    padding: 7px 12px;
+    font-size: 12px;
   }
 }

@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Playfair+Display:wght@700;900&display=swap" />
-  <link rel="stylesheet" href="/style.css?v=202702" />
+  <link rel="stylesheet" href="/style.css?v=202707" />
 
   <script type="importmap">
     {
@@ -106,14 +106,17 @@
 
       <div class="mode-create">
         <p id="sheetTitle" class="sheet-title">🌅 내 이름이나 한 줄 멘트로 보내기</p>
-        <div class="arrows" aria-hidden="true">👇👇👇👇</div>
+        <div class="mode-tabs" role="tablist" aria-label="입력 방식 선택">
+          <button id="tabName" class="mode-tab active" type="button" role="tab" aria-selected="true">👤 이름으로</button>
+          <button id="tabMsg" class="mode-tab" type="button" role="tab" aria-selected="false">💬 한 줄 멘트로</button>
+        </div>
         <form id="createForm" class="create-form" autocomplete="off">
           <input
             id="nameInput"
             type="text"
             maxlength="28"
             enterkeyhint="go"
-            placeholder="👉 이름 또는 멘트 (예: 김온숙 / 돈벼락 맞아라)"
+            placeholder="👉 보낸 사람 이름 (예: 킴세키)"
             aria-label="보내는 사람 이름 또는 한 줄 멘트"
           />
           <button id="btnConfirm" class="btn-primary" type="submit">👉 확인</button>
@@ -152,6 +155,6 @@
     </div>
   </div>
 
-  <script type="module" src="/app.js?v=202706"></script>
+  <script type="module" src="/app.js?v=202707"></script>
 </body>
 </html>

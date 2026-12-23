@@ -58,7 +58,7 @@ export class SunriseScene {
     this.rafId = null;
 
     this.raycaster = new THREE.Raycaster();
-    this.waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.45);
+    this.waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.65);
     this.dummy = new THREE.Object3D();
     this.tmpColor = new THREE.Color();
 
@@ -458,12 +458,13 @@ export class SunriseScene {
 
     // (B) Stage 3 킴세키가 두 손으로 번쩍 든 거대 메인 태양 (heroRig 내부 — 빙글빙글 같이 돎!)
     this.heroSunGroup = new THREE.Group();
-    // 킴세키 만세 두 앞발(y ≈ +2.0) 바로 위에 거대 태양(반지름 2.95) 안착!
-    this.heroSunGroup.position.set(0, 4.35, -0.5);
+    // 킴세키 두 앞발 위에 거대 태양(반지름 3.30) 안착 -> 얼굴·빨간 넥타이 100% 선명 노출!
+    this.heroSunGroup.position.set(0, 4.85, -0.55);
     this.heroSunGroup.visible = false;
     this.heroRig.add(this.heroSunGroup);
 
-    this.heroSunMesh = new THREE.Mesh(new THREE.SphereGeometry(2.95, 52, 52), this.sunMat);
+    this.heroSunMesh = new THREE.Mesh(new THREE.SphereGeometry(3.3, 56, 56), this.sunMat);
+    this.heroSunMesh.renderOrder = 4;
     this.heroSunGroup.add(this.heroSunMesh);
 
     this.heroCorona = new THREE.Sprite(
@@ -475,8 +476,8 @@ export class SunriseScene {
         fog: false,
       })
     );
-    this.heroCorona.scale.set(11.2, 11.2, 1);
-    this.heroCorona.position.z = -1.2;
+    this.heroCorona.scale.set(12.2, 12.2, 1);
+    this.heroCorona.position.z = -1.3;
     this.heroSunGroup.add(this.heroCorona);
 
     // 갓레이 2겹 (태양 뒤에서 웅장하게 회전!)
@@ -491,10 +492,10 @@ export class SunriseScene {
     });
     const rayMat2 = rayMat1.clone();
     rayMat2.opacity = 0.30;
-    this.rayMesh1 = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), rayMat1);
-    this.rayMesh1.position.z = -1.7;
-    this.rayMesh2 = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), rayMat2);
-    this.rayMesh2.position.z = -1.5;
+    this.rayMesh1 = new THREE.Mesh(new THREE.PlaneGeometry(19.5, 19.5), rayMat1);
+    this.rayMesh1.position.z = -1.8;
+    this.rayMesh2 = new THREE.Mesh(new THREE.PlaneGeometry(15.2, 15.2), rayMat2);
+    this.rayMesh2.position.z = -1.6;
     this.heroSunGroup.add(this.rayMesh1, this.rayMesh2);
 
     // 태양 주위 황금 불빛 링 파티클
@@ -502,7 +503,7 @@ export class SunriseScene {
     const rPos = new Float32Array(ringCount * 3);
     for (let i = 0; i < ringCount; i++) {
       const a = (i / ringCount) * Math.PI * 2;
-      const rad = 3.25 + Math.random() * 1.45;
+      const rad = 3.65 + Math.random() * 1.5;
       rPos[i * 3] = Math.cos(a) * rad;
       rPos[i * 3 + 1] = Math.sin(a) * rad;
       rPos[i * 3 + 2] = (Math.random() - 0.5) * 0.9;
@@ -537,8 +538,8 @@ export class SunriseScene {
       fog: false,
       toneMapped: false,
     });
-    this.sunTextMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.6), this.sunTextMat);
-    this.sunTextMesh.position.set(0, 0.05, 3.05);
+    this.sunTextMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.35, 6.35), this.sunTextMat);
+    this.sunTextMesh.position.set(0, 0.06, 3.4);
     this.sunTextMesh.renderOrder = 8;
     this.heroSunGroup.add(this.sunTextMesh);
 
@@ -558,23 +559,24 @@ export class SunriseScene {
       document.fonts.ready.then(() => this._drawSunGreetingTexture());
     }
 
-    const rimTex = this._createRadialGlowTexture([
-      [0.0, 'rgba(255, 184, 72, 0.42)'],
-      [0.5, 'rgba(255, 108, 22, 0.16)'],
-      [1.0, 'rgba(255, 70, 10, 0.0)'],
+    // 밝은 일출 하늘 배경에서도 하얀 킴세키가 또렷하게 분리되도록 은은한 후광 콘트라스트 백킹
+    const backTex = this._createRadialGlowTexture([
+      [0.0, 'rgba(24, 12, 10, 0.42)'],
+      [0.52, 'rgba(38, 16, 10, 0.22)'],
+      [1.0, 'rgba(38, 16, 10, 0.0)'],
     ]);
     this.sekiRim = new THREE.Sprite(
       new THREE.SpriteMaterial({
-        map: rimTex,
+        map: backTex,
         transparent: true,
         opacity: 0,
-        blending: THREE.AdditiveBlending,
         depthWrite: false,
         fog: false,
       })
     );
-    this.sekiRim.scale.set(4.8, 5.4, 1);
-    this.sekiRim.position.set(0, 0.25, -0.4);
+    this.sekiRim.scale.set(4.9, 5.6, 1);
+    this.sekiRim.position.set(0, 0.1, -0.08);
+    this.sekiRim.renderOrder = 6;
     this.heroRig.add(this.sekiRim);
 
     this.sekiMat = new THREE.MeshBasicMaterial({
@@ -585,15 +587,16 @@ export class SunriseScene {
       fog: false,
       toneMapped: false,
     });
-    this.sekiMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 4.6), this.sekiMat);
-    this.sekiMesh.renderOrder = 6;
+    this.sekiMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.45, 4.85), this.sekiMat);
+    this.sekiMesh.position.set(0, 0, 0.35);
+    this.sekiMesh.renderOrder = 7;
     this.heroRig.add(this.sekiMesh);
   }
 
   _updateSekiAspect(tex) {
     if (!tex.image || !tex.image.width) return;
     const aspect = tex.image.width / tex.image.height;
-    const h = 4.6;
+    const h = 4.85;
     const w = h * aspect;
     this.sekiMesh.geometry.dispose();
     this.sekiMesh.geometry = new THREE.PlaneGeometry(w, h);
@@ -971,7 +974,7 @@ export class SunriseScene {
     this.isMobile = w < 768;
 
     this.camera.aspect = w / h;
-    this.camera.fov = w / h < 0.72 ? 56 : 46;
+    this.camera.fov = w / h < 0.78 ? 52 : 46;
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(w, h);
@@ -1006,9 +1009,9 @@ export class SunriseScene {
 
     for (let i = 0; i < cells.length; i++) {
       const cell = cells[i];
-      // 마크 블록 파도 일렁임 (자연스러운 3D 파고)
+      // 마크 블록 파도 일렁임 (자연스러운 3D 파고 — 킴세키 몸통이 바다에 잠기지 않도록 수면 높이 살짝 낮춤)
       let y =
-        -1.15 +
+        -1.45 +
         Math.sin(cell.z * 0.34 - t * 1.9 + Math.sin(cell.x * 0.18) * 1.4) * 0.28 +
         Math.cos(cell.x * 0.28 + t * 1.35) * 0.16;
 
@@ -1034,7 +1037,7 @@ export class SunriseScene {
 
       // 수면 위 태양 주황-황금 윤슬 + 터치 파도 거품 하이라이트
       const sunPath = Math.exp(-Math.abs(cell.x) * (0.22 - 0.08 * sunGlowMix));
-      const crest = THREE.MathUtils.clamp((y + 1.15) * 1.4, 0, 1);
+      const crest = THREE.MathUtils.clamp((y + 1.45) * 1.4, 0, 1);
       const glint = sunPath * (0.14 + 0.72 * sunGlowMix) * (0.45 + 0.55 * crest);
 
       this.tmpColor.copy(waterBase).lerp(sunRefl, THREE.MathUtils.clamp(glint, 0, 0.92));
@@ -1070,11 +1073,13 @@ export class SunriseScene {
       // === Stage 0~2: 어두운 마크 바다 뒤에서 거대한 붉은 주황 해가 진짜 일출처럼 상승 ===
       const bgSunY = THREE.MathUtils.lerp(-8.8, 7.6, this.progress);
       this.bgSunGroup.position.set(0, bgSunY, -36.5);
-      this.bgSunMesh.scale.setScalar(0.95 + 0.14 * this.progress);
+      const mobileSunBoost = this.isMobile ? 1.24 : 1.0;
+      this.bgSunMesh.scale.setScalar((0.95 + 0.15 * this.progress) * mobileSunBoost);
+      this.bgCorona.scale.set(32 * mobileSunBoost, 32 * mobileSunBoost, 1);
 
       // Stage 2: 수평선 위로 뾰족 귀 + 분홍 발바닥 빼꼼!
       const catPeek = THREE.MathUtils.smoothstep(this.progress, 0.44, 0.72);
-      const sekiY = THREE.MathUtils.lerp(-3.8, -0.35, catPeek);
+      const sekiY = THREE.MathUtils.lerp(-3.8, -0.2, catPeek);
       this.heroRig.position.set(0, sekiY, -10.4);
       this.heroRig.rotation.set(0, 0, 0);
       this.heroRig.scale.setScalar(1);
@@ -1155,15 +1160,18 @@ export class SunriseScene {
         const wobX = Math.sin(t * 24.0) * 0.032 * boopBoost;
         const wobY = Math.sin(t * 3.8) * 0.075 + Math.cos(t * 29.0) * 0.016 * boopBoost;
 
-        // 좀 더 앞쪽(z = -8.2) 정중앙에 우뚝 서서 태양이 메인 중앙에 크게 오도록 배치!
-        const targetPos = new THREE.Vector3(wobX, 0.92 + wobY, -8.2);
+        // 바다 위로 킴세키가 깔끔하게 올라서서 얼굴·빨간 넥타이·거대 태양이 모두 잘 보이도록 배치!
+        const heroZ = this.isMobile ? -7.8 : -8.4;
+        const heroY = this.isMobile ? 1.95 : 1.85;
+        const targetPos = new THREE.Vector3(wobX, heroY + wobY, heroZ);
         this.heroRig.position.lerp(targetPos, Math.max(0.18, easeOut));
 
         // 회전 각도를 가장 가까운 2π 배수에서 0으로 부드럽게 정렬!
         const curZ = this.heroRig.rotation.z % (Math.PI * 2);
         const normZ = curZ > Math.PI ? curZ - Math.PI * 2 : curZ < -Math.PI ? curZ + Math.PI * 2 : curZ;
         this.heroRig.rotation.z = THREE.MathUtils.lerp(normZ, 0, Math.max(0.22, easeOut));
-        this.heroRig.scale.setScalar(THREE.MathUtils.lerp(this.heroRig.scale.x, 1.04, 0.16));
+        const targetScale = this.isMobile ? 1.03 : 1.02;
+        this.heroRig.scale.setScalar(THREE.MathUtils.lerp(this.heroRig.scale.x, targetScale, 0.16));
 
         // 착지 후 기본 무표정 복귀 (탭할 때만 눈 찡긋 야옹 표정!)
         if (this.catBoopTimer > 0) {
@@ -1236,9 +1244,19 @@ export class SunriseScene {
       targetCamY = 2.4 + this.dragY * 0.6;
       targetLookY = 1.7;
     } else if (this.stage === 3) {
-      targetCamZ = this.isMobile ? 14.6 : 11.4;
-      targetCamY = this.isMobile ? 2.45 + this.dragY * 0.7 : 2.55 + this.dragY * 0.6;
-      targetLookY = this.isMobile ? 2.35 : 2.75;
+      if (this.isMobile) {
+        // 모바일 화면 비율(인앱 390x660 ~ 사파리 390x844)에 맞춰 해가 화면 폭의 ~63%로 크고, 킴세키가 시트 위에 깔끔히 노출되도록 자동 프레이밍!
+        const aspect = Math.max(0.42, Math.min(0.85, window.innerWidth / window.innerHeight));
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
+        const desiredDist = THREE.MathUtils.clamp(10.6 / (2 * tanHalf * aspect), 17.8, 22.8);
+        targetCamZ = -7.8 + desiredDist;
+        targetCamY = 3.55 + this.dragY * 0.65;
+        targetLookY = 3.95;
+      } else {
+        targetCamZ = 12.6;
+        targetCamY = 3.5 + this.dragY * 0.6;
+        targetLookY = 4.0;
+      }
     }
 
     this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetCamX, 0.06) + camShakeX;

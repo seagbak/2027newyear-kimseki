@@ -1,8 +1,9 @@
-import { SunriseAudio } from './audio.js?v=202706';
-import { SunriseScene } from './scene.js?v=202706';
+import { SunriseAudio } from './audio.js?v=202707';
+import { SunriseScene } from './scene.js?v=202707';
 
 const CFG = window.SEKI_CONFIG || {};
 const LS_NAME_KEY = 'seki_2027_sender_name';
+const LS_MODE_KEY = 'seki_2027_sender_mode';
 
 const I18N = {
   ko: {
@@ -33,7 +34,10 @@ const I18N = {
     sheetCollapse: '▼ 접고 일출 구경하기',
     sheetExpand: '▲ 공유 / 내 이름 만들기',
     sheetTitle: '🌅 내 이름이나 한 줄 멘트로 보내기',
-    inputPlaceholder: '👉 이름 또는 멘트 (예: 김온숙 / 돈벼락 맞아라)',
+    tabName: '👤 이름으로',
+    tabMsg: '💬 한 줄 멘트로',
+    inputPlaceholderName: '👉 보낸 사람 이름 (예: 킴세키)',
+    inputPlaceholderMsg: '👉 한 줄 멘트 (예: 올해 돈벼락 맞아라)',
     btnConfirm: '👉 확인',
     btnPrimaryShare: '💬 카카오톡',
     btnCopy: '🔗 링크 복사',
@@ -87,7 +91,10 @@ const I18N = {
     sheetCollapse: '▼ Hide & admire sunrise',
     sheetExpand: '▲ Share / Make yours',
     sheetTitle: '🌅 Send with your name or message',
-    inputPlaceholder: '👉 Your name or message (e.g. Alex / Get rich)',
+    tabName: '👤 By Name',
+    tabMsg: '💬 Short Message',
+    inputPlaceholderName: '👉 Your name (e.g. Kim Seki)',
+    inputPlaceholderMsg: '👉 Short message (e.g. Get rich in 2027!)',
     btnConfirm: '👉 Go',
     btnPrimaryShare: '📤 Share Now',
     btnCopy: '🔗 Copy Link',
@@ -134,16 +141,28 @@ function sanitizeText(raw) {
     .slice(0, 28);
 }
 
-// 짧은 이름인지(한국어 5자 이하 / 영어 10자 이하, 공백 없음) 자유 문구인지 스마트 판별!
-function isShortName(str, lang) {
-  if (!str || /\s/.test(str)) return false;
-  return lang === 'en' ? str.length <= 10 : str.length <= 5;
+// 짧은 한국어 응원/덕담 문구도 "~~님이"가 붙지 않도록 자동 감지!
+const KO_MSG_HINT = /[!?.~♡♥ㅋㅎㅠㅜ]|(화이팅|파이팅|대박|돈벼락|부자|건강|행복|사랑|합격|성공|만수무강|새해복|고마워|축하|힘내|최고|가즈아|로또|복많이|꽃길|평안|무탈|대운|승진|완쾌|되자|하자|받자|맞자|가자|세요|해요|해라|받아|기원|응원|기쁨|축복)$/;
+
+function looksLikeMessage(str, lang) {
+  if (!str) return false;
+  if (/\s/.test(str)) return true;
+  if (/[!?.~♡♥❤️✨🎉☀️🐑💸🔥]/.test(str)) return true;
+  if (lang === 'en') {
+    return str.length > 10;
+  }
+  if (str.length > 5) return true;
+  return KO_MSG_HINT.test(str);
 }
 
-function parseUrlParams() {
+function parseUrlParams(lang) {
   const url = new URL(window.location.href);
-  const qName = url.searchParams.get('n') || url.searchParams.get('de') || url.searchParams.get('from');
+  const qMsg = url.searchParams.get('m') || url.searchParams.get('msg');
+  if (qMsg) {
+    return { text: sanitizeText(qMsg), mode: 'msg' };
+  }
 
+  const qName = url.searchParams.get('n') || url.searchParams.get('de') || url.searchParams.get('from');
   let pathName = '';
   const segs = url.pathname.split('/').filter(Boolean);
   if (segs.length > 0) {
@@ -155,14 +174,16 @@ function parseUrlParams() {
     } catch (_) {}
   }
 
-  return { text: sanitizeText(qName || pathName) };
+  const text = sanitizeText(qName || pathName);
+  const mode = text && looksLikeMessage(text, lang) ? 'msg' : 'name';
+  return { text, mode };
 }
 
-function buildShareUrl(text, lang, channelCode = 'c') {
+function buildShareUrl(text, mode, lang, channelCode = 'c') {
   const base = (CFG.siteUrl || window.location.origin).replace(/\/$/, '');
   const subPath = lang === 'en' ? '/en/' : '/';
   const out = new URL(`${base}${subPath}`);
-  if (text) out.searchParams.set('n', text);
+  if (text) out.searchParams.set(mode === 'msg' ? 'm' : 'n', text);
   if (channelCode) out.searchParams.set('s', channelCode);
   return out.toString();
 }
@@ -241,10 +262,10 @@ function setupOptionalIntegrations() {
 }
 
 // XSS 안전 DOM 텍스트 렌더링
-function setReadySubtitle(el, text, lang) {
+function setReadySubtitle(el, text, mode, lang) {
   const L = I18N[lang];
   el.textContent = '';
-  if (isShortName(text, lang)) {
+  if (mode === 'name') {
     const strong = document.createElement('strong');
     strong.textContent = text;
     el.appendChild(strong);
@@ -284,6 +305,8 @@ function main() {
   const btnMute = document.getElementById('btnMute');
   const btnClean = document.getElementById('btnClean');
   const createForm = document.getElementById('createForm');
+  const tabName = document.getElementById('tabName');
+  const tabMsg = document.getElementById('tabMsg');
   const nameInput = document.getElementById('nameInput');
   const btnConfirm = document.getElementById('btnConfirm');
   const readySub = document.getElementById('readySub');
@@ -310,8 +333,10 @@ function main() {
     return;
   }
 
-  const parsed = parseUrlParams();
+  const parsed = parseUrlParams(lang);
   let currentText = parsed.text || I18N[lang].defaultSender;
+  let currentMode = parsed.text ? parsed.mode : 'name';
+  let inputMode = currentMode;
   let stage = 0;
   let stageCooldown = false;
   let quoteIdx = 0;
@@ -321,8 +346,25 @@ function main() {
 
   try {
     const saved = localStorage.getItem(LS_NAME_KEY);
+    const savedMode = localStorage.getItem(LS_MODE_KEY);
     if (saved) nameInput.value = saved;
+    if (savedMode === 'msg' || savedMode === 'name') inputMode = savedMode;
   } catch (_) {}
+
+  function syncModeTabs() {
+    const L = I18N[lang];
+    if (tabName) {
+      tabName.textContent = L.tabName;
+      tabName.classList.toggle('active', inputMode === 'name');
+      tabName.setAttribute('aria-selected', String(inputMode === 'name'));
+    }
+    if (tabMsg) {
+      tabMsg.textContent = L.tabMsg;
+      tabMsg.classList.toggle('active', inputMode === 'msg');
+      tabMsg.setAttribute('aria-selected', String(inputMode === 'msg'));
+    }
+    nameInput.placeholder = inputMode === 'msg' ? L.inputPlaceholderMsg : L.inputPlaceholderName;
+  }
 
   function updateIgPill() {
     const L = I18N[lang];
@@ -349,7 +391,7 @@ function main() {
 
     msgBadgeEl.textContent = L.badge2027;
     sheetTitleEl.textContent = L.sheetTitle;
-    nameInput.placeholder = L.inputPlaceholder;
+    syncModeTabs();
     btnConfirm.textContent = L.btnConfirm;
     btnKakao.textContent = L.btnPrimaryShare;
     btnCopy.textContent = L.btnCopy;
@@ -369,24 +411,26 @@ function main() {
     }
 
     updateIgPill();
-    applySenderText(currentText);
+    applySenderText(currentText, currentMode);
     if (shareEl.classList.contains('ok')) {
-      setReadySubtitle(readySub, currentText, lang);
+      setReadySubtitle(readySub, currentText, currentMode, lang);
     }
   }
 
-  function applySenderText(raw) {
+  function applySenderText(raw, mode = 'name') {
     const L = I18N[lang];
     const cleaned = sanitizeText(raw);
     // 언어 전환 시 기본 이름(킴세키 <-> Kim Seki) 자동 스왑
     if (!cleaned || cleaned === '킴세키' || cleaned === 'Kim Seki') {
       currentText = L.defaultSender;
+      currentMode = 'name';
     } else {
       currentText = cleaned;
+      currentMode = mode === 'msg' || looksLikeMessage(cleaned, lang) ? 'msg' : 'name';
     }
     scene.setSenderName(currentText);
 
-    if (isShortName(currentText, lang)) {
+    if (currentMode === 'name') {
       introNameEl.textContent = currentText;
       introSubEl.textContent = L.introSubName;
       msgMainEl.textContent = `From. ${currentText}`;
@@ -584,29 +628,47 @@ function main() {
     sheetToggleText.textContent = collapsed ? L.sheetExpand : L.sheetCollapse;
   });
 
-  function enterReadyMode(text) {
+  if (tabName) {
+    tabName.addEventListener('click', () => {
+      inputMode = 'name';
+      syncModeTabs();
+      nameInput.focus();
+    });
+  }
+  if (tabMsg) {
+    tabMsg.addEventListener('click', () => {
+      inputMode = 'msg';
+      syncModeTabs();
+      nameInput.focus();
+    });
+  }
+
+  function enterReadyMode(text, mode) {
     const L = I18N[lang];
-    applySenderText(text);
+    applySenderText(text, mode);
     try {
       localStorage.setItem(LS_NAME_KEY, text);
+      localStorage.setItem(LS_MODE_KEY, currentMode);
     } catch (_) {}
 
     // URL에 make=1을 넣지 않음 -> 새로고침하면 방금 입력한 이름/멘트로 Stage 0부터 깔끔하게 처음부터 재생!
     const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.set('n', text);
+    nextUrl.searchParams.delete('n');
+    nextUrl.searchParams.delete('m');
     nextUrl.searchParams.delete('make');
+    nextUrl.searchParams.set(currentMode === 'msg' ? 'm' : 'n', text);
     if (lang === 'en' && !/^\/en(\/|$)/i.test(nextUrl.pathname)) {
       nextUrl.searchParams.set('lang', 'en');
     }
     window.history.replaceState({}, '', nextUrl.toString());
 
-    setReadySubtitle(readySub, text, lang);
+    setReadySubtitle(readySub, text, currentMode, lang);
     shareEl.classList.add('on', 'ok');
     shareEl.classList.remove('collapsed');
     sheetToggleText.textContent = L.sheetCollapse;
     scene.burstConfetti(85, 0, 3.8, -8.5);
     showToast(L.toastReady);
-    trackEvent('create_card', { text_len: text.length, lang });
+    trackEvent('create_card', { text_len: text.length, mode: currentMode, lang });
   }
 
   createForm.addEventListener('submit', (e) => {
@@ -621,7 +683,7 @@ function main() {
       return;
     }
     audio.playCatBoop();
-    enterReadyMode(val);
+    enterReadyMode(val, inputMode);
   });
 
   btnEditName.addEventListener('click', () => {
@@ -645,8 +707,8 @@ function main() {
 
   btnKakao.addEventListener('click', async () => {
     const L = I18N[lang];
-    const shareUrl = buildShareUrl(currentText, lang, lang === 'en' ? 'sh' : 'k');
-    const shareText = isShortName(currentText, lang)
+    const shareUrl = buildShareUrl(currentText, currentMode, lang, lang === 'en' ? 'sh' : 'k');
+    const shareText = currentMode === 'name'
       ? L.shareBodyName(currentText)
       : L.shareBodyMsg(currentText);
     trackEvent('share_click', { channel: lang === 'en' ? 'native' : 'kakao', lang });
@@ -675,15 +737,15 @@ function main() {
   });
 
   btnCopy.addEventListener('click', () => {
-    const shareUrl = buildShareUrl(currentText, lang, 'c');
+    const shareUrl = buildShareUrl(currentText, currentMode, lang, 'c');
     trackEvent('share_click', { channel: 'copy', lang });
     copyToClipboard(shareUrl);
   });
 
   btnBand.addEventListener('click', () => {
     const L = I18N[lang];
-    const shareUrl = buildShareUrl(currentText, lang, lang === 'en' ? 'x' : 'b');
-    const body = isShortName(currentText, lang)
+    const shareUrl = buildShareUrl(currentText, currentMode, lang, lang === 'en' ? 'x' : 'b');
+    const body = currentMode === 'name'
       ? `${L.shareBodyName(currentText)}\n${shareUrl}`
       : `${L.shareBodyMsg(currentText)}\n${shareUrl}`;
 
