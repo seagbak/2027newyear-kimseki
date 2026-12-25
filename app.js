@@ -1,5 +1,5 @@
-import { SunriseAudio } from './audio.js?v=202707';
-import { SunriseScene } from './scene.js?v=202707';
+import { SunriseAudio } from './audio.js?v=202708';
+import { SunriseScene } from './scene.js?v=202708';
 
 const CFG = window.SEKI_CONFIG || {};
 const LS_NAME_KEY = 'seki_2027_sender_name';
@@ -51,7 +51,7 @@ const I18N = {
     toastCopied: '링크가 복사됐어요! 카톡에 붙여넣기 하세요 🔗',
     toastReplay: '처음부터 다시 해를 띄워보세요! 🌅',
     toastClean: '릴스 녹화 모드! 다시 누르면 버튼이 돌아와요',
-    toastSoundOn: '소리 켜짐 🔊 (안 들리면 크롬/사파리에서 열어보세요)',
+    toastSoundOn: '소리 켜짐 🔊 (무음 모드에서도 미디어 볼륨으로 재생돼요!)',
     copyModalTitle: '아래 링크를 길게 눌러 복사하세요 🔗',
     copyModalClose: '닫기',
     readySuffixName: '님의 붉은 양의 해 일출 완성! 🌅',
@@ -323,6 +323,12 @@ function main() {
   const webglFallback = document.getElementById('webglFallback');
 
   const audio = new SunriseAudio();
+  // iOS 카톡 인앱 웹뷰 무음(벨소리 OFF) 우회: 최초 사용자 제스처에서 동기적으로 playback 채널 언락!
+  const unlockAudioOnGesture = () => audio.unlock();
+  window.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('touchend', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('click', unlockAudioOnGesture, { passive: true });
   let scene;
   try {
     scene = new SunriseScene(glCanvas, fxCanvas, { lang, assetBase });
@@ -555,7 +561,7 @@ function main() {
     downX = e.clientX;
     downY = e.clientY;
     moved = false;
-    audio.init();
+    audio.unlock();
     if (e.clientY > window.innerHeight * 0.52) {
       if (scene.triggerWaterTap(e.clientX, e.clientY)) {
         audio.playWaterRipple();

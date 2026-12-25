@@ -14,9 +14,145 @@ export class SunriseAudio {
     this.muted = false;
     this.initialized = false;
     this.timers = [];
+
+    // iOS/카톡 인앱 웹뷰에서 물리 벨소리(무음) 스위치가 꺼져 있어도
+    // 미디어 볼륨 채널(AVAudioSessionCategoryPlayback)로 소리 나게 하는 언락 엔진
+    this.mediaUnlockEl = null;
+    this.mediaUnlocked = false;
+    this._wavDataUri = null;
+    this._setupAudioSessionAndVisibility();
+  }
+
+  _setPlaybackAudioSession() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.audioSession) {
+        if (navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      }
+    } catch (_) {}
+  }
+
+  // -90dBFS 초미세 비무음 PCM WAV (사람 귀엔 완전 무음, iOS WKWebView를 미디어 재생 모드로 전환!)
+  _getUnlockWavDataUri() {
+    if (this._wavDataUri) return this._wavDataUri;
+    const sampleRate = 8000;
+    const numSamples = 4000; // 0.5초 루프
+    const dataSize = numSamples * 2;
+    const buf = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buf);
+    const writeStr = (offset, s) => {
+      for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+    };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataSize, true);
+    for (let i = 0; i < numSamples; i++) {
+      view.setInt16(44 + i * 2, i % 2 === 0 ? 1 : -1, true);
+    }
+
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    const chunk = 0x2000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    this._wavDataUri = `data:audio/wav;base64,${btoa(bin)}`;
+    return this._wavDataUri;
+  }
+
+  _ensureMediaUnlockEl() {
+    if (this.mediaUnlockEl || typeof document === 'undefined') return this.mediaUnlockEl;
+    const el = document.createElement('audio');
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+    el.setAttribute('x-webkit-airplay', 'deny');
+    el.playsInline = true;
+    el.loop = true;
+    el.preload = 'auto';
+    el.muted = false;
+    el.volume = 0.02;
+    try {
+      el.disableRemotePlayback = true;
+    } catch (_) {}
+    el.src = this._getUnlockWavDataUri();
+    this.mediaUnlockEl = el;
+    return el;
+  }
+
+  // 반드시 사용자 터치/클릭 이벤트(touchstart/touchend/pointerdown/click) 안에서 동기 호출!
+  unlock() {
+    this._setPlaybackAudioSession();
+    this.init();
+
+    if (this.muted) return;
+
+    const el = this._ensureMediaUnlockEl();
+    if (el && el.paused) {
+      try {
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            this.mediaUnlocked = true;
+          }).catch(() => {});
+        } else {
+          this.mediaUnlocked = true;
+        }
+      } catch (_) {}
+    }
+
+    // WebKit WebAudio 파이프 워밍업 (1샘플 무음 버퍼 즉시 재생)
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (!this._waWarmed) {
+        try {
+          const b = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+          const s = this.ctx.createBufferSource();
+          s.buffer = b;
+          s.connect(this.ctx.destination);
+          s.start(0);
+          this._waWarmed = true;
+        } catch (_) {}
+      }
+    }
+  }
+
+  _setupAudioSessionAndVisibility() {
+    this._setPlaybackAudioSession();
+    if (typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (this.mediaUnlockEl && !this.mediaUnlockEl.paused) {
+          try {
+            this.mediaUnlockEl.pause();
+          } catch (_) {}
+        }
+      } else if (!this.muted && this.initialized) {
+        this._setPlaybackAudioSession();
+        if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
+          this.ctx.resume().catch(() => {});
+        }
+        if (this.mediaUnlockEl && this.mediaUnlocked && this.mediaUnlockEl.paused) {
+          this.mediaUnlockEl.play().catch(() => {});
+        }
+      }
+    });
   }
 
   init() {
+    this._setPlaybackAudioSession();
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
 
@@ -48,7 +184,7 @@ export class SunriseAudio {
       this._startWarmBgPad();
     }
 
-    if (this.ctx && this.ctx.state === 'suspended') {
+    if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
       this.ctx.resume().catch(() => {});
     }
     return true;
@@ -56,7 +192,7 @@ export class SunriseAudio {
 
   _runReady(fn) {
     if (!this.init() || !this.ctx) return;
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
       this.ctx.resume().then(() => fn()).catch(() => {});
     } else {
       fn();
@@ -68,12 +204,22 @@ export class SunriseAudio {
     if (this.master && this.ctx) {
       this.master.gain.setTargetAtTime(muted ? 0 : 0.88, this.ctx.currentTime, 0.04);
     }
+    if (this.mediaUnlockEl) {
+      if (muted) {
+        try {
+          this.mediaUnlockEl.pause();
+        } catch (_) {}
+      } else {
+        this._setPlaybackAudioSession();
+        this.mediaUnlockEl.play().catch(() => {});
+      }
+    }
   }
 
   toggleMute() {
-    this.init();
     this.setMuted(!this.muted);
     if (!this.muted) {
+      this.unlock();
       this._runReady(() => this._playBell(79, 0.0, 0.45, 0.16));
     }
     return this.muted;
