@@ -623,72 +623,72 @@ export class SunriseScene {
     if (this.lang === 'en') {
       // EN: Bold 2027 + dramatic classic serif "Happy New Year!"
       ctx.save();
-      ctx.font = `900 198px ${sansFont}`;
+      ctx.font = `900 210px ${sansFont}`;
       ctx.shadowColor = 'rgba(72, 12, 0, 0.92)';
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 8;
       ctx.lineWidth = 24;
       ctx.strokeStyle = '#4c0f00';
-      ctx.strokeText('2027', c.width / 2, 372);
+      ctx.strokeText('2027', c.width / 2, 356);
 
-      const g1 = ctx.createLinearGradient(0, 265, 0, 465);
+      const g1 = ctx.createLinearGradient(0, 250, 0, 455);
       g1.addColorStop(0, '#ffffff');
       g1.addColorStop(0.5, '#ffea80');
       g1.addColorStop(1, '#ff9c24');
       ctx.fillStyle = g1;
-      ctx.fillText('2027', c.width / 2, 372);
+      ctx.fillText('2027', c.width / 2, 356);
       ctx.restore();
 
       ctx.save();
-      ctx.font = `700 112px "Playfair Display", Georgia, "Times New Roman", serif`;
+      ctx.font = `700 124px "Playfair Display", Georgia, "Times New Roman", serif`;
       ctx.shadowColor = 'rgba(65, 10, 0, 0.95)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 6;
-      ctx.lineWidth = 18;
+      ctx.lineWidth = 19;
       ctx.strokeStyle = '#470c00';
-      ctx.strokeText('Happy', c.width / 2, 535);
+      ctx.strokeText('Happy', c.width / 2, 530);
       ctx.fillStyle = '#fffef2';
-      ctx.fillText('Happy', c.width / 2, 535);
+      ctx.fillText('Happy', c.width / 2, 530);
 
-      ctx.strokeText('New Year!', c.width / 2, 665);
+      ctx.strokeText('New Year!', c.width / 2, 672);
       ctx.fillStyle = '#fff6cc';
-      ctx.fillText('New Year!', c.width / 2, 665);
+      ctx.fillText('New Year!', c.width / 2, 672);
       ctx.restore();
     } else {
       // KO: 상단 2027년(고딕 엠보싱) + '새해 복 많이 받으세요'만 진지한 궁서체!!
       ctx.save();
-      ctx.font = `900 182px ${sansFont}`;
+      ctx.font = `900 194px ${sansFont}`;
       ctx.shadowColor = 'rgba(72, 12, 0, 0.92)';
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 8;
       ctx.lineWidth = 24;
       ctx.strokeStyle = '#4c0f00';
-      ctx.strokeText('2027년', c.width / 2, 368);
+      ctx.strokeText('2027년', c.width / 2, 354);
 
-      const g1 = ctx.createLinearGradient(0, 260, 0, 460);
+      const g1 = ctx.createLinearGradient(0, 248, 0, 452);
       g1.addColorStop(0, '#ffffff');
       g1.addColorStop(0.5, '#ffea80');
       g1.addColorStop(1, '#ff9c24');
       ctx.fillStyle = g1;
-      ctx.fillText('2027년', c.width / 2, 368);
+      ctx.fillText('2027년', c.width / 2, 354);
       ctx.restore();
 
       // 진지한 궁서체: 새해 복 / 많이 받으세요
       ctx.save();
-      ctx.font = `700 124px ${gungsuhFont}`;
+      ctx.font = `700 138px ${gungsuhFont}`;
       ctx.shadowColor = 'rgba(65, 10, 0, 0.95)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 6;
-      ctx.lineWidth = 18;
+      ctx.lineWidth = 19;
       ctx.strokeStyle = '#470c00';
-      ctx.strokeText('새해 복', c.width / 2, 536);
+      ctx.strokeText('새해 복', c.width / 2, 530);
       ctx.fillStyle = '#fffef2';
-      ctx.fillText('새해 복', c.width / 2, 536);
+      ctx.fillText('새해 복', c.width / 2, 530);
 
-      ctx.font = `700 112px ${gungsuhFont}`;
-      ctx.strokeText('많이 받으세요', c.width / 2, 668);
+      ctx.font = `700 124px ${gungsuhFont}`;
+      ctx.strokeText('많이 받으세요', c.width / 2, 674);
       ctx.fillStyle = '#fff6cc';
-      ctx.fillText('많이 받으세요', c.width / 2, 668);
+      ctx.fillText('많이 받으세요', c.width / 2, 674);
       ctx.restore();
     }
 
@@ -1368,7 +1368,7 @@ export class SunriseScene {
         ctx.rotate(ft.rot);
         ctx.scale(ft.scale, ft.scale);
         ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-        ctx.font = '900 26px "Pretendard Variable", "Pretendard", sans-serif';
+        ctx.font = '900 30px "Pretendard Variable", "Pretendard", sans-serif';
         ctx.lineWidth = 7;
         ctx.strokeStyle = '#3b0b00';
         ctx.strokeText(ft.text, 0, 0);

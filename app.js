@@ -1,5 +1,5 @@
-import { SunriseAudio } from './audio.js?v=202708';
-import { SunriseScene } from './scene.js?v=202708';
+import { SunriseAudio } from './audio.js?v=202709';
+import { SunriseScene } from './scene.js?v=202709';
 
 const CFG = window.SEKI_CONFIG || {};
 const LS_NAME_KEY = 'seki_2027_sender_name';
